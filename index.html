@@ -816,9 +816,13 @@ onSnapshot(unpaidQuery, snapshot => {
   state.invoices = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
   renderInvoices();
   renderInvoicePicker();
+  // TEMPORARY DEBUG LINE, remove once the invoice list is working correctly
+  showToast("Debug: query returned " + snapshot.size + " document(s).", "warning");
 }, err => {
   console.error(err);
   invoicesList.innerHTML = `<div class="empty-state"><div class="glyph">⚠️</div><p>Could not load invoices right now.</p></div>`;
+  // TEMPORARY DEBUG LINE, remove once the invoice list is working correctly
+  showToast("Debug error: " + err.code + " - " + err.message, "error");
 });
 
 function renderInvoices() {
