@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Arc Pay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ===================== Design tokens ===================== */
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --ink: #14151a;
+    --ink-soft: #6b6f76;
+    --ink-faint: #9a9ea5;
+    --accent: #4a3aff;
+    --accent-ink: #ffffff;
+    --accent-soft: #edebff;
+    --success: #1e9e6b;
+    --success-soft: #e5f5ee;
+    --danger: #d64545;
+    --danger-soft: #fbeaea;
+    --warning: #b8791a;
+    --warning-soft: #fbf1e3;
+    --border: #e8e8e4;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 1px 2px rgba(20,21,26,0.04), 0 8px 24px rgba(20,21,26,0.06);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .num-display, .brand-mark {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+  }
+
+  #app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    position: relative;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===================== Header ===================== */
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 20px 14px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-arc {
+    width: 30px;
+    height: 30px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .brand-arc svg { display: block; }
+
+  .brand-mark {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .network-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .network-pill.ok { color: var(--success); border-color: transparent; background: var(--success-soft); }
+  .network-pill.bad { color: var(--danger); border-color: transparent; background: var(--danger-soft); }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* ===================== Screens ===================== */
+  .screen {
+    display: none;
+    padding: 4px 20px 100px;
+    flex: 1;
+  }
+  .screen.active { display: block; }
+
+  .screen-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 10px 0 14px;
+  }
+
+  /* ===================== Cards ===================== */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-flat {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  /* ===================== Home screen ===================== */
+  .balance-card {
+    background: linear-gradient(155deg, #171425 0%, #241f4d 55%, var(--accent) 130%);
+    color: white;
+    border: none;
+    padding: 26px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .balance-card .label {
+    font-size: 13px;
+    opacity: 0.7;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  .balance-card .num-display {
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .balance-card .unit { font-size: 18px; opacity: 0.7; margin-left: 6px; font-weight: 500; }
+
+  .wallet-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.14);
+    font-size: 13px;
+    opacity: 0.85;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 15px 18px;
+    border-radius: var(--radius-md);
+    border: none;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-secondary { background: var(--accent-soft); color: var(--accent); }
+  .btn-ghost { background: transparent; color: var(--ink-soft); border: 1px solid var(--border); }
+  .btn-white { background: white; color: var(--ink); }
+
+  .hint-text {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    margin: 10px 2px 0;
+  }
+
+  /* ===================== Invoice list ===================== */
+  .invoice-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .invoice-info { min-width: 0; }
+
+  .invoice-desc {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .invoice-meta {
+    font-size: 12.5px;
+    color: var(--ink-faint);
+  }
+
+  .invoice-amount {
+    font-size: 16px;
+    font-weight: 700;
+    font-family: 'Space Grotesk', sans-serif;
+    white-space: nowrap;
+  }
+
+  .pill-btn {
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .status-tag {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .status-tag.paid { background: var(--success-soft); color: var(--success); }
+  .status-tag.unpaid { background: var(--warning-soft); color: var(--warning); }
+
+  /* ===================== Empty state ===================== */
+  .empty-state {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--ink-faint);
+  }
+  .empty-state .glyph { font-size: 30px; margin-bottom: 10px; }
+  .empty-state p { margin: 0; font-size: 14px; line-height: 1.5; }
+
+  /* ===================== Pay screen ===================== */
+  .review-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 11px 0;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .review-row:last-child { border-bottom: none; }
+  .review-row .k { color: var(--ink-soft); }
+  .review-row .v { font-weight: 600; text-align: right; }
+
+  .amount-hero {
+    text-align: center;
+    padding: 18px 0 10px;
+  }
+  .amount-hero .num-display {
+    font-size: 44px;
+    font-weight: 600;
+  }
+  .amount-hero .unit-sm {
+    font-size: 16px;
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+
+  .invoice-picker {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+
+  /* Arc-shaped spinner: the signature loading motif for a product called Arc Pay */
+  .arc-spinner {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 4px solid var(--accent-soft);
+    border-top-color: var(--accent);
+    animation: spin 0.8s linear infinite;
+    margin: 6px auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .pay-state { text-align: center; padding: 26px 4px 6px; }
+  .pay-state h3 { font-size: 17px; margin: 0 0 6px; }
+  .pay-state p { font-size: 13.5px; color: var(--ink-soft); margin: 0 0 18px; line-height: 1.5; }
+
+  .result-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 4px auto 14px;
+    font-size: 24px;
+  }
+  .result-icon.success { background: var(--success-soft); color: var(--success); }
+  .result-icon.error { background: var(--danger-soft); color: var(--danger); }
+
+  .tx-link {
+    display: block;
+    font-size: 13px;
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    margin-top: 4px;
+    word-break: break-all;
+  }
+
+  /* ===================== History ===================== */
+  .history-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .history-amount { font-size: 16px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
+  .history-sub { font-size: 12.5px; color: var(--ink-faint); margin-top: 3px; }
+
+  /* ===================== Skeletons ===================== */
+  .skeleton {
+    background: linear-gradient(90deg, #ececea 25%, #f5f5f3 37%, #ececea 63%);
+    background-size: 400% 100%;
+    animation: shimmer 1.4s ease infinite;
+    border-radius: 8px;
+  }
+  @keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+  .sk-line { height: 14px; margin-bottom: 8px; }
+  .sk-card { height: 74px; border-radius: var(--radius-md); margin-bottom: 12px; }
+
+  /* ===================== Toast ===================== */
+  #toast-stack {
+    position: fixed;
+    bottom: 88px;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 999;
+    pointer-events: none;
+    padding: 0 20px;
+  }
+
+  .toast {
+    max-width: 440px;
+    width: 100%;
+    background: var(--ink);
+    color: white;
+    padding: 13px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    animation: toast-in 0.25s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .toast.error { background: #3a1414; }
+  .toast.warning { background: #3a2c10; }
+  .toast.success { background: #0f2e21; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===================== Bottom nav ===================== */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-width: 480px;
+    margin: 0 auto;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    z-index: 100;
+  }
+
+  .nav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 0;
+    background: none;
+    border: none;
+    color: var(--ink-faint);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .nav-btn svg { width: 22px; height: 22px; }
+  .nav-btn.active { color: var(--accent); }
+
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ===================== Header ===================== -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-arc">
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+          <path d="M4 24 A 14 14 0 0 1 26 24" stroke="#4a3aff" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="brand-mark">Arc Pay</span>
+    </div>
+    <div id="network-pill" class="network-pill">
+      <span class="dot"></span>
+      <span id="network-pill-text">Not connected</span>
+    </div>
+  </header>
+
+  <div id="toast-stack"></div>
+
+  <!-- ===================== Home screen ===================== -->
+  <section class="screen active" id="screen-home">
+    <div class="card balance-card">
+      <div class="label">USDC balance</div>
+      <div id="balance-display">
+        <span class="num-display">--</span>
+      </div>
+      <div class="wallet-row">
+        <span id="wallet-address-display">No wallet connected</span>
+        <span id="wallet-status-icon"></span>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="connect-wallet-btn">Connect wallet</button>
+    <p class="hint-text" id="home-hint">Connect a wallet like MetaMask to see your USDC balance and pay invoices on the Arc testnet.</p>
+  </section>
+
+  <!-- ===================== Invoices screen ===================== -->
+  <section class="screen" id="screen-invoices">
+    <div class="screen-title">Unpaid invoices</div>
+    <div id="invoices-list">
+      <div class="skeleton sk-card"></div>
+      <div class="skeleton sk-card"></div>
+      <div class="skeleton sk-card"></div>
+    </div>
+  </section>
+
+  <!-- ===================== Pay screen ===================== -->
+  <section class="screen" id="screen-pay">
+    <div class="screen-title">Pay an invoice</div>
+
+    <div id="pay-picker-wrap">
+      <select class="invoice-picker" id="invoice-picker">
+        <option value="">Choose an invoice</option>
+      </select>
+    </div>
+
+    <div id="pay-body">
+      <div class="empty-state">
+        <div class="glyph">💳</div>
+        <p>Pick an invoice above, or tap Pay on any invoice in the Invoices tab.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== History screen ===================== -->
+  <section class="screen" id="screen-history">
+    <div class="screen-title">Payment history</div>
+    <div id="history-list">
+      <div class="skeleton sk-card"></div>
+      <div class="skeleton sk-card"></div>
+    </div>
+  </section>
+
+  <!-- ===================== Bottom nav ===================== -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-screen="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v9a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4h2v4a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-9"/></svg>
+      Home
+    </button>
+    <button class="nav-btn" data-screen="invoices">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+      Invoices
+    </button>
+    <button class="nav-btn" data-screen="pay">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7l4 4-4 4M21 11H7M7 17l-4-4 4-4M3 13h14"/></svg>
+      Pay
+    </button>
+    <button class="nav-btn" data-screen="history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      History
+    </button>
+  </nav>
+
+</div>
+
+<script type="module">
+
+/* =========================================================================
+   ARC PAY - CONFIGURATION CONSTANTS
+   Fill in the real values below before deploying. Nothing in this block
+   is a working credential, they are all placeholders.
+   ========================================================================= */
+
+// ---- Firebase config (from your Firebase project settings) ----
+const firebaseConfig = {
+  apiKey: "AIzaSyDBc2hSnoikeHurQRjFtLhewgklFWQaP6Q",
+  authDomain: "arc-9a1e1.firebaseapp.com",
+  projectId: "arc-9a1e1",
+  storageBucket: "arc-9a1e1.firebasestorage.app",
+  messagingSenderId: "466023819605",
+  appId: "1:466023819605:web:22bcdcb20fd698e61f27dc"
+};
+
+// ---- Arc testnet network details (from docs.arc.network) ----
+// chainIdHex must be a 0x-prefixed hex string, e.g. "0x2a15c3082" style value.
+const ARC_TESTNET = {
+  chainIdHex: "0x4cef52",
+  chainIdDecimal: 5042002,
+  chainName: "Arc Testnet",
+  rpcUrls: ["https://rpc.testnet.arc.network"],
+  nativeCurrency: {
+    name: "USDC",
+    symbol: "USDC",
+    decimals: 18
+  },
+  blockExplorerUrls: ["https://testnet.arcscan.app"]
+};
+
+// ---- USDC contract on Arc testnet ----
+// Note: on Arc, USDC is the native gas token at this system contract address,
+// not a typical deployed ERC-20. The ERC20 interface below (balanceOf,
+// decimals, transfer) still works against it as documented by Arc.
+const USDC_CONTRACT_ADDRESS = "0x3600000000000000000000000000000000000000";
+
+// ---- The wallet address that receives customer payments ----
+const RECEIVING_WALLET_ADDRESS = "0xfe75A5eD6bf1b10Ea5a5b4f37F52Fb7373bE8699";
+
+// Minimal ERC20 ABI, only the pieces this app needs
+const ERC20_ABI = [
+  "function balanceOf(address owner) view returns (uint256)",
+  "function decimals() view returns (uint8)",
+  "function transfer(address to, uint256 amount) returns (bool)"
+];
+
+/* =========================================================================
+   IMPORTS (ethers + Firebase, loaded straight from CDN as ES modules)
+   ========================================================================= */
+import { ethers } from "https://cdn.jsdelivr.net/npm/ethers@6.13.1/+esm";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, collection, doc, addDoc, updateDoc,
+  query, where, orderBy, onSnapshot, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+const auth = getAuth(fbApp);
+
+/* =========================================================================
+   APP STATE
+   ========================================================================= */
+const state = {
+  provider: null,
+  signer: null,
+  address: null,
+  onCorrectNetwork: false,
+  usdcDecimals: 6,
+  invoices: [],       // live list of unpaid invoices from Firestore
+  selectedInvoiceId: null,
+  authReady: false
+};
+
+/* =========================================================================
+   SMALL HELPERS
+   ========================================================================= */
+function shortAddr(addr) {
+  if (!addr) return "";
+  return addr.slice(0, 6) + "..." + addr.slice(-4);
+}
+
+function formatAmount(n) {
+  const num = Number(n);
+  return num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function formatDate(ts) {
+  if (!ts) return "";
+  const d = ts.toDate ? ts.toDate() : new Date(ts);
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+}
+
+function showToast(message, type = "info") {
+  const stack = document.getElementById("toast-stack");
+  const el = document.createElement("div");
+  el.className = "toast " + type;
+  el.textContent = message;
+  stack.appendChild(el);
+  setTimeout(() => el.remove(), 4200);
+}
+
+function switchScreen(name) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen-" + name).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.screen === name);
+  });
+}
+
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => switchScreen(btn.dataset.screen));
+});
+
+/* =========================================================================
+   FIREBASE AUTH
+   The security rules require request.auth != null to write payment
+   records, so we sign the visitor in anonymously as soon as the app loads.
+   ========================================================================= */
+signInAnonymously(auth).catch(err => {
+  console.error("Anonymous sign in failed", err);
+  showToast("Could not connect to the payment log. Some features may not work.", "error");
+});
+
+onAuthStateChanged(auth, user => {
+  state.authReady = !!user;
+});
+
+/* =========================================================================
+   WALLET CONNECTION
+   ========================================================================= */
+const connectBtn = document.getElementById("connect-wallet-btn");
+const networkPill = document.getElementById("network-pill");
+const networkPillText = document.getElementById("network-pill-text");
+const walletAddressDisplay = document.getElementById("wallet-address-display");
+const balanceDisplay = document.getElementById("balance-display");
+const homeHint = document.getElementById("home-hint");
+
+connectBtn.addEventListener("click", connectWallet);
+
+async function connectWallet() {
+  if (!window.ethereum) {
+    showToast("No wallet found. Install MetaMask or another Ethereum wallet to continue.", "error");
+    return;
+  }
+
+  try {
+    connectBtn.disabled = true;
+    connectBtn.textContent = "Connecting...";
+
+    const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+    if (!accounts || accounts.length === 0) {
+      throw new Error("No account was returned by the wallet.");
+    }
+
+    state.provider = new ethers.BrowserProvider(window.ethereum);
+    state.signer = await state.provider.getSigner();
+    state.address = accounts[0];
+
+    await ensureArcNetwork();
+    await refreshBalance();
+
+    walletAddressDisplay.textContent = shortAddr(state.address);
+    connectBtn.textContent = "Wallet connected";
+    homeHint.textContent = "You are ready to pay invoices in USDC on the Arc testnet.";
+
+    // Keep the UI in sync if the person switches accounts or networks in their wallet
+    window.ethereum.on("accountsChanged", () => window.location.reload());
+    window.ethereum.on("chainChanged", () => window.location.reload());
+
+  } catch (err) {
+    console.error(err);
+    if (err.code === 4001) {
+      showToast("Wallet connection was declined.", "warning");
+    } else {
+      showToast("Could not connect the wallet. Please try again.", "error");
+    }
+    connectBtn.textContent = "Connect wallet";
+  } finally {
+    connectBtn.disabled = false;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   NETWORK SWITCHING
+   Checks the wallet's current chain against Arc testnet, and if it does
+   not match, asks the wallet to switch. If the wallet has never seen Arc
+   testnet before, it asks the wallet to add it first.
+   ------------------------------------------------------------------------- */
+async function ensureArcNetwork() {
+  const currentChainId = await window.ethereum.request({ method: "eth_chainId" });
+
+  if (currentChainId.toLowerCase() === ARC_TESTNET.chainIdHex.toLowerCase()) {
+    state.onCorrectNetwork = true;
+    setNetworkPill(true);
+    return;
+  }
+
+  try {
+    await window.ethereum.request({
+      method: "wallet_switchEthereumChain",
+      params: [{ chainId: ARC_TESTNET.chainIdHex }]
+    });
+    state.onCorrectNetwork = true;
+    setNetworkPill(true);
+  } catch (switchErr) {
+    // Error code 4902 means the wallet does not know this network yet
+    if (switchErr.code === 4902) {
+      try {
+        await window.ethereum.request({
+          method: "wallet_addEthereumChain",
+          params: [{
+            chainId: ARC_TESTNET.chainIdHex,
+            chainName: ARC_TESTNET.chainName,
+            rpcUrls: ARC_TESTNET.rpcUrls,
+            nativeCurrency: ARC_TESTNET.nativeCurrency,
+            blockExplorerUrls: ARC_TESTNET.blockExplorerUrls
+          }]
+        });
+        state.onCorrectNetwork = true;
+        setNetworkPill(true);
+      } catch (addErr) {
+        console.error(addErr);
+        state.onCorrectNetwork = false;
+        setNetworkPill(false);
+        showToast("Add the Arc testnet in your wallet to continue.", "warning");
+      }
+    } else {
+      console.error(switchErr);
+      state.onCorrectNetwork = false;
+      setNetworkPill(false);
+      showToast("Switch your wallet to the Arc testnet to continue.", "warning");
+    }
+  }
+}
+
+function setNetworkPill(ok) {
+  networkPill.classList.remove("ok", "bad");
+  networkPill.classList.add(ok ? "ok" : "bad");
+  networkPillText.textContent = ok ? "Arc testnet" : "Wrong network";
+}
+
+/* -------------------------------------------------------------------------
+   USDC BALANCE
+   ------------------------------------------------------------------------- */
+async function refreshBalance() {
+  if (!state.provider || !state.address) return;
+  try {
+    const contract = new ethers.Contract(USDC_CONTRACT_ADDRESS, ERC20_ABI, state.provider);
+    const [rawBalance, decimals] = await Promise.all([
+      contract.balanceOf(state.address),
+      contract.decimals()
+    ]);
+    state.usdcDecimals = decimals;
+    const formatted = ethers.formatUnits(rawBalance, decimals);
+    balanceDisplay.innerHTML = `<span class="num-display">${formatAmount(formatted)}</span><span class="unit">USDC</span>`;
+  } catch (err) {
+    console.error(err);
+    balanceDisplay.innerHTML = `<span class="num-display">--</span>`;
+    showToast("Could not read your USDC balance right now.", "warning");
+  }
+}
+
+/* =========================================================================
+   FIRESTORE: INVOICES (read only here, updated to "paid" after a payment)
+   ========================================================================= */
+const invoicesList = document.getElementById("invoices-list");
+const invoicePicker = document.getElementById("invoice-picker");
+
+const unpaidQuery = query(
+  collection(db, "invoices"),
+  where("status", "==", "unpaid"),
+  orderBy("createdAt", "desc")
+);
+
+onSnapshot(unpaidQuery, snapshot => {
+  state.invoices = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+  renderInvoices();
+  renderInvoicePicker();
+}, err => {
+  console.error(err);
+  invoicesList.innerHTML = `<div class="empty-state"><div class="glyph">⚠️</div><p>Could not load invoices right now.</p></div>`;
+});
+
+function renderInvoices() {
+  if (state.invoices.length === 0) {
+    invoicesList.innerHTML = `<div class="empty-state"><div class="glyph">📄</div><p>There are no unpaid invoices right now.</p></div>`;
+    return;
+  }
+
+  invoicesList.innerHTML = state.invoices.map(inv => `
+    <div class="card-flat invoice-item">
+      <div class="invoice-info">
+        <p class="invoice-desc">${escapeHtml(inv.description || "Invoice")}</p>
+        <div class="invoice-meta">${formatDate(inv.createdAt)} &middot; <span class="invoice-amount">${formatAmount(inv.amount)} USDC</span></div>
+      </div>
+      <button class="pill-btn" data-invoice-id="${inv.id}">Pay</button>
+    </div>
+  `).join("");
+
+  invoicesList.querySelectorAll(".pill-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectInvoice(btn.dataset.invoiceId);
+      switchScreen("pay");
+    });
+  });
+}
+
+function renderInvoicePicker() {
+  const current = invoicePicker.value;
+  invoicePicker.innerHTML = `<option value="">Choose an invoice</option>` +
+    state.invoices.map(inv => `<option value="${inv.id}">${escapeHtml(inv.description || "Invoice")} · ${formatAmount(inv.amount)} USDC</option>`).join("");
+  if (state.invoices.some(i => i.id === current)) {
+    invoicePicker.value = current;
+  } else if (state.selectedInvoiceId) {
+    invoicePicker.value = state.selectedInvoiceId;
+  }
+}
+
+invoicePicker.addEventListener("change", () => selectInvoice(invoicePicker.value));
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* =========================================================================
+   PAY SCREEN
+   ========================================================================= */
+const payBody = document.getElementById("pay-body");
+
+function selectInvoice(invoiceId) {
+  state.selectedInvoiceId = invoiceId || null;
+  invoicePicker.value = invoiceId || "";
+  renderPayScreen();
+}
+
+function getSelectedInvoice() {
+  return state.invoices.find(i => i.id === state.selectedInvoiceId) || null;
+}
+
+function renderPayScreen() {
+  const invoice = getSelectedInvoice();
+
+  if (!invoice) {
+    payBody.innerHTML = `
+      <div class="empty-state">
+        <div class="glyph">💳</div>
+        <p>Pick an invoice above, or tap Pay on any invoice in the Invoices tab.</p>
+      </div>`;
+    return;
+  }
+
+  payBody.innerHTML = `
+    <div class="card">
+      <div class="amount-hero">
+        <span class="num-display">${formatAmount(invoice.amount)}</span>
+        <span class="unit-sm">USDC</span>
+      </div>
+      <div class="review-row"><span class="k">Invoice</span><span class="v">${escapeHtml(invoice.description || "Invoice")}</span></div>
+      <div class="review-row"><span class="k">Pay to</span><span class="v">${shortAddr(RECEIVING_WALLET_ADDRESS)}</span></div>
+      <div class="review-row"><span class="k">Network</span><span class="v">Arc testnet</span></div>
+    </div>
+    <button class="btn btn-primary" id="confirm-pay-btn">Confirm and pay</button>
+    <p class="hint-text">You will be asked to approve this transaction in your wallet.</p>
+  `;
+
+  document.getElementById("confirm-pay-btn").addEventListener("click", () => sendPayment(invoice));
+}
+
+/* -------------------------------------------------------------------------
+   TRANSACTION SENDING
+   Builds and sends the USDC transfer, waits for it to be mined, then logs
+   the result to Firestore and marks the invoice as paid.
+   ------------------------------------------------------------------------- */
+async function sendPayment(invoice) {
+  if (!state.signer || !state.address) {
+    showToast("Connect your wallet first.", "warning");
+    switchScreen("home");
+    return;
+  }
+  if (!state.onCorrectNetwork) {
+    showToast("Switch to the Arc testnet before paying.", "warning");
+    return;
+  }
+
+  renderPending();
+
+  try {
+    const contract = new ethers.Contract(USDC_CONTRACT_ADDRESS, ERC20_ABI, state.signer);
+    const amountUnits = ethers.parseUnits(String(invoice.amount), state.usdcDecimals);
+
+    const tx = await contract.transfer(RECEIVING_WALLET_ADDRESS, amountUnits);
+    renderPending(tx.hash);
+
+    const receipt = await tx.wait();
+    if (!receipt || receipt.status !== 1) {
+      throw new Error("Transaction did not confirm successfully.");
+    }
+
+    await recordPayment(invoice, tx.hash);
+    renderSuccess(invoice, tx.hash);
+    await refreshBalance();
+
+  } catch (err) {
+    console.error(err);
+    let message = "The payment could not be completed. The invoice is still unpaid.";
+    if (err.code === 4001 || err.code === "ACTION_REJECTED") {
+      message = "You canceled the payment request. The invoice is still unpaid.";
+    } else if (err.code === "INSUFFICIENT_FUNDS") {
+      message = "Your wallet does not have enough USDC or gas for this payment.";
+    }
+    renderError(message);
+  }
+}
+
+function renderPending(txHash) {
+  payBody.innerHTML = `
+    <div class="card pay-state">
+      <div class="arc-spinner"></div>
+      <h3>Waiting for confirmation</h3>
+      <p>${txHash ? "Your payment is on its way. This usually takes a few seconds." : "Confirm the transaction in your wallet."}</p>
+      ${txHash ? `<a class="tx-link" href="${ARC_TESTNET.blockExplorerUrls[0]}/tx/${txHash}" target="_blank" rel="noopener">View transaction</a>` : ""}
+    </div>
+  `;
+}
+
+function renderSuccess(invoice, txHash) {
+  payBody.innerHTML = `
+    <div class="card pay-state">
+      <div class="result-icon success">✓</div>
+      <h3>Payment complete</h3>
+      <p>${formatAmount(invoice.amount)} USDC was sent for "${escapeHtml(invoice.description || "this invoice")}".</p>
+      <a class="tx-link" href="${ARC_TESTNET.blockExplorerUrls[0]}/tx/${txHash}" target="_blank" rel="noopener">View transaction</a>
+    </div>
+    <button class="btn btn-ghost" id="back-to-invoices-btn">Back to invoices</button>
+  `;
+  document.getElementById("back-to-invoices-btn").addEventListener("click", () => {
+    state.selectedInvoiceId = null;
+    switchScreen("invoices");
+  });
+  showToast("Payment confirmed.", "success");
+}
+
+function renderError(message) {
+  const invoice = getSelectedInvoice();
+  payBody.innerHTML = `
+    <div class="card pay-state">
+      <div class="result-icon error">!</div>
+      <h3>Payment did not go through</h3>
+      <p>${escapeHtml(message)}</p>
+    </div>
+    <button class="btn btn-primary" id="retry-pay-btn">Try again</button>
+  `;
+  document.getElementById("retry-pay-btn").addEventListener("click", () => {
+    if (invoice) sendPayment(invoice);
+  });
+  showToast(message, "error");
+}
+
+/* -------------------------------------------------------------------------
+   FIRESTORE WRITES
+   Records the payment and marks the invoice as paid. Both writes require
+   an authenticated user under the security rules below.
+   ------------------------------------------------------------------------- */
+async function recordPayment(invoice, txHash) {
+  await addDoc(collection(db, "payments"), {
+    invoiceId: invoice.id,
+    txHash: txHash,
+    amount: invoice.amount,
+    walletAddress: state.address,
+    confirmedAt: serverTimestamp()
+  });
+
+  await updateDoc(doc(db, "invoices", invoice.id), {
+    status: "paid"
+  });
+}
+
+/* =========================================================================
+   FIRESTORE: PAYMENT HISTORY
+   ========================================================================= */
+const historyList = document.getElementById("history-list");
+
+const historyQuery = query(
+  collection(db, "payments"),
+  orderBy("confirmedAt", "desc")
+);
+
+onSnapshot(historyQuery, snapshot => {
+  const payments = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+  renderHistory(payments);
+}, err => {
+  console.error(err);
+  historyList.innerHTML = `<div class="empty-state"><div class="glyph">⚠️</div><p>Could not load payment history right now.</p></div>`;
+});
+
+function renderHistory(payments) {
+  if (payments.length === 0) {
+    historyList.innerHTML = `<div class="empty-state"><div class="glyph">🧾</div><p>No payments have been made yet.</p></div>`;
+    return;
+  }
+
+  historyList.innerHTML = payments.map(p => `
+    <div class="card-flat history-item">
+      <div>
+        <div class="history-amount">${formatAmount(p.amount)} USDC</div>
+        <div class="history-sub">${shortAddr(p.walletAddress)} &middot; ${formatDate(p.confirmedAt)}</div>
+      </div>
+      <a class="tx-link" href="${ARC_TESTNET.blockExplorerUrls[0]}/tx/${p.txHash}" target="_blank" rel="noopener">View</a>
+    </div>
+  `).join("");
+}
+
+</script>
+</body>
+</html>
