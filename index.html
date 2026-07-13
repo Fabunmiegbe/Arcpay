@@ -285,7 +285,7 @@
 
       statusEl.textContent = 'Saving invoice...';
       const invoiceId = 'inv_' + Date.now();
-      await setDoc(doc(collection(db, 'invoices'), invoiceId), {
+      await setDoc(doc(collection(db, 'universalpay_invoices'), invoiceId), {
         description: desc,
         amountUSD: parseFloat(amount),
         merchantAddress,
@@ -319,7 +319,7 @@
   // ---------------------------------------------------------------
   function loadDashboard() {
     const listEl = document.getElementById('invoiceList');
-    onSnapshot(collection(db, 'invoices'), (snap) => {
+    onSnapshot(collection(db, 'universalpay_invoices'), (snap) => {
       if (snap.empty) {
         listEl.innerHTML = '<div class="empty">No invoices yet.</div>';
         return;
@@ -352,7 +352,7 @@
   async function loadInvoiceForPayment(invoiceId) {
     const detailsEl = document.getElementById('payInvoiceDetails');
     try {
-      const snap = await getDoc(doc(collection(db, 'invoices'), invoiceId));
+      const snap = await getDoc(doc(collection(db, 'universalpay_invoices'), invoiceId));
       if (!snap.exists()) throw new Error('Invoice not found.');
       currentInvoice = { id: invoiceId, ...snap.data() };
       detailsEl.className = 'status-line';
@@ -429,7 +429,7 @@
       statusEl.className = 'status-line ok';
       statusEl.textContent = `Paid. Transaction ID: ${result.transactionId}`;
 
-      await setDoc(doc(collection(db, 'invoices'), currentInvoice.id), {
+      await setDoc(doc(collection(db, 'universalpay_invoices'), currentInvoice.id), {
         ...currentInvoice,
         status: 'paid',
         payerAddress,
